@@ -1,0 +1,6 @@
+2026-03-12 22:49:42,746 - utils.logger - INFO - ========== API REQUEST ==========
+2026-03-12 22:49:42,746 - utils.logger - INFO - Request Method : DELETE
+2026-03-12 22:49:42,746 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users/1
+2026-03-12 22:49:44,359 - utils.logger - INFO - ========== API RESPONSE ==========
+2026-03-12 22:49:44,359 - utils.logger - INFO - Status Code : 200
+2026-03-12 22:49:44,359 - utils.logger - INFO - Response Body : {}

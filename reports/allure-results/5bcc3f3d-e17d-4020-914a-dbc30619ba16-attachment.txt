@@ -1,0 +1,13 @@
+[32mINFO    [0m utils.logger:api_client.py:121 ========== API REQUEST ==========
+[32mINFO    [0m utils.logger:api_client.py:122 Request Method : POST
+[32mINFO    [0m utils.logger:api_client.py:123 Request URL : https://jsonplaceholder.typicode.com/users
+[32mINFO    [0m utils.logger:api_client.py:124 Request Headers : {'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer None'}
+[32mINFO    [0m utils.logger:api_client.py:125 Request Payload : {'name': 'Lavanya', 'username': 'lavanya123', 'email': 'lavanya@test.com'}
+[32mINFO    [0m utils.logger:api_client.py:135 ========== API RESPONSE ==========
+[32mINFO    [0m utils.logger:api_client.py:136 Status Code : 201
+[32mINFO    [0m utils.logger:api_client.py:137 Response Body : {
+  "name": "Lavanya",
+  "username": "lavanya123",
+  "email": "lavanya@test.com",
+  "id": 11
+}

@@ -1,0 +1,6 @@
+[32mINFO    [0m utils.logger:api_client.py:214 ========== API REQUEST ==========
+[32mINFO    [0m utils.logger:api_client.py:215 Request Method : DELETE
+[32mINFO    [0m utils.logger:api_client.py:216 Request URL : https://jsonplaceholder.typicode.com/users/1
+[32mINFO    [0m utils.logger:api_client.py:224 ========== API RESPONSE ==========
+[32mINFO    [0m utils.logger:api_client.py:225 Status Code : 200
+[32mINFO    [0m utils.logger:api_client.py:226 Response Body : {}

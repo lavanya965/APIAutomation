@@ -1,0 +1,11 @@
+pytest
+requests
+pytest-xdist
+allure-pytest
+openpyxl
+jsonschema
+responses
+pandas
+pytest-html
+
+

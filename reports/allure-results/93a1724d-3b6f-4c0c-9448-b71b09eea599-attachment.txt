@@ -1,0 +1,13 @@
+2026-03-12 22:58:11,645 - utils.logger - INFO - ========== API REQUEST ==========
+2026-03-12 22:58:11,645 - utils.logger - INFO - Request Method : POST
+2026-03-12 22:58:11,645 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users
+2026-03-12 22:58:11,646 - utils.logger - INFO - Request Headers : {'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer None'}
+2026-03-12 22:58:11,646 - utils.logger - INFO - Request Payload : {'name': 'Lavanya', 'username': 'lavanya123', 'email': 'lavanya@test.com'}
+2026-03-12 22:58:12,984 - utils.logger - INFO - ========== API RESPONSE ==========
+2026-03-12 22:58:12,985 - utils.logger - INFO - Status Code : 201
+2026-03-12 22:58:12,985 - utils.logger - INFO - Response Body : {
+  "name": "Lavanya",
+  "username": "lavanya123",
+  "email": "lavanya@test.com",
+  "id": 11
+}

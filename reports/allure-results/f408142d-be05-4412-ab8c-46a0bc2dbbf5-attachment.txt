@@ -1,0 +1,12 @@
+[32mINFO    [0m utils.logger:api_client.py:148 ========== API REQUEST ==========
+[32mINFO    [0m utils.logger:api_client.py:149 Request Method : PUT
+[32mINFO    [0m utils.logger:api_client.py:150 Request URL : https://jsonplaceholder.typicode.com/users/1
+[32mINFO    [0m utils.logger:api_client.py:151 Request Payload : {'id': 1, 'name': 'Updated Lavanya', 'username': 'updateduser', 'email': 'updated@test.com'}
+[32mINFO    [0m utils.logger:api_client.py:160 ========== API RESPONSE ==========
+[32mINFO    [0m utils.logger:api_client.py:161 Status Code : 200
+[32mINFO    [0m utils.logger:api_client.py:162 Response Body : {
+  "id": 1,
+  "name": "Updated Lavanya",
+  "username": "updateduser",
+  "email": "updated@test.com"
+}

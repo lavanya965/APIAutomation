@@ -1,0 +1,30 @@
+2026-03-12 22:51:27,339 - utils.logger - INFO - ========== API REQUEST ==========
+2026-03-12 22:51:27,340 - utils.logger - INFO - Request Method : PATCH
+2026-03-12 22:51:27,340 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users/1
+2026-03-12 22:51:27,340 - utils.logger - INFO - Request Headers : {'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer None'}
+2026-03-12 22:51:27,340 - utils.logger - INFO - Request Payload : {'name': 'Patched Name'}
+2026-03-12 22:51:28,808 - utils.logger - INFO - ========== API RESPONSE ==========
+2026-03-12 22:51:28,808 - utils.logger - INFO - Status Code : 200
+2026-03-12 22:51:28,808 - utils.logger - INFO - Response Body : {
+  "id": 1,
+  "name": "Patched Name",
+  "username": "Bret",
+  "email": "Sincere@april.biz",
+  "address": {
+    "street": "Kulas Light",
+    "suite": "Apt. 556",
+    "city": "Gwenborough",
+    "zipcode": "92998-3874",
+    "geo": {
+      "lat": "-37.3159",
+      "lng": "81.1496"
+    }
+  },
+  "phone": "1-770-736-8031 x56442",
+  "website": "hildegard.org",
+  "company": {
+    "name": "Romaguera-Crona",
+    "catchPhrase": "Multi-layered client-server neural-net",
+    "bs": "harness real-time e-markets"
+  }
+}

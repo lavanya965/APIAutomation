@@ -1,0 +1,12 @@
+base_url: https://jsonplaceholder.typicode.com
+
+timeout: 30
+
+headers:
+  Content-Type: application/json
+  Accept: application/json
+
+auth:
+  username: testuser
+  password: testpassword
+  auth_endpoint: /login

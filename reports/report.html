@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 12-Mar-2026 at 22:59:55 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">13 tests took 00:01:45.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" />
+            <span class="failed">1 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">12 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" />
+            <span class="skipped">3 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled/>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.13.7&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.19045-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;8.4.1&#34;, &#34;pluggy&#34;: &#34;1.6.0&#34;}, &#34;Plugins&#34;: {&#34;allure-pytest&#34;: &#34;2.15.3&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;xdist&#34;: &#34;3.8.0&#34;}}, &#34;tests&#34;: {&#34;tests/test_api_load_performance.py::test_multiple_requests_performance&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Skipped&#34;, &#34;testId&#34;: &#34;tests/test_api_load_performance.py::test_multiple_requests_performance::setup&#34;, &#34;duration&#34;: &#34;0 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Skipped&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_api_load_performance.py::test_multiple_requests_performance::setup&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;0 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;(&amp;#x27;C:\\\\Users\\\\lenovo\\\\Desktop\\\\FirstApiAutomation\\\\tests\\\\test_api_load_performance.py&amp;#x27;, 13, &amp;#x27;Skipped: API has no rate limit&amp;#x27;)\n&#34;}], &#34;tests/test_api_performance.py::test_get_users_response_time&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_api_performance.py::test_get_users_response_time&#34;, &#34;duration&#34;: &#34;812 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_api_performance.py::test_get_users_response_time&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;812 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:58:09,805 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:58:09,805 - utils.logger - INFO - Request Method : GET\n2026-03-12 22:58:09,805 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users\n2026-03-12 22:58:09,805 - utils.logger - INFO - Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;}\n2026-03-12 22:58:09,806 - utils.logger - INFO - Query Params : None\n2026-03-12 22:58:10,606 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:58:10,607 - utils.logger - INFO - Status Code : 200\n2026-03-12 22:58:10,607 - utils.logger - INFO - Response Body : [\n  {\n    &amp;quot;id&amp;quot;: 1,\n    &amp;quot;name&amp;quot;: &amp;quot;Leanne Graham&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 2,\n    &amp;quot;name&amp;quot;: &amp;quot;Ervin Howell&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Antonette&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Shanna@melissa.tv&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Victor Plains&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 879&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Wisokyburgh&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;90566-7771&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-43.9509&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-34.4618&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;010-692-6593 x09125&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;anastasia.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Deckow-Crist&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Proactive didactic contingency&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;synergize scalable supply-chains&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 3,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementine Bauch&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Samantha&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Nathan@yesenia.net&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Douglas Extension&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 847&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;McKenziehaven&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;59590-4157&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-68.6102&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-47.0653&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-463-123-4447&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ramiro.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Jacobson&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Face to face bifurcated interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable strategic applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 4,\n    &amp;quot;name&amp;quot;: &amp;quot;Patricia Lebsack&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Karianne&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Julianne.OConner@kory.org&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Hoeger Mall&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 692&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Elvis&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;53919-4257&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;29.4572&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-164.2990&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;493-170-9623 x156&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;kale.biz&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Robel-Corkery&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-tiered zero tolerance productivity&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;transition cutting-edge web services&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 5,\n    &amp;quot;name&amp;quot;: &amp;quot;Chelsey Dietrich&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Kamren&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Lucio_Hettinger@annie.ca&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Skiles Walks&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 351&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Roscoeview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;33263&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-31.8129&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;62.5342&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(254)954-1289&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;demarco.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Keebler LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;User-centric fault-tolerant solution&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;revolutionize end-to-end systems&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 6,\n    &amp;quot;name&amp;quot;: &amp;quot;Mrs. Dennis Schulist&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Leopoldo_Corkery&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Karley_Dach@jasper.info&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Norberto Crossing&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 950&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Christy&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;23505-1337&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-71.4197&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;71.7478&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-477-935-8478 x6430&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ola.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Considine-Lockman&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Synchronised bottom-line interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable innovative applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 7,\n    &amp;quot;name&amp;quot;: &amp;quot;Kurtis Weissnat&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Elwyn.Skiles&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Telly.Hoeger@billy.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Rex Trail&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 280&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Howemouth&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;58804-1099&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.8918&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;21.8984&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;210.067.6132&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;elvis.io&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Johns Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Configurable multimedia task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;generate enterprise e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 8,\n    &amp;quot;name&amp;quot;: &amp;quot;Nicholas Runolfsdottir V&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Maxime_Nienow&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sherwood@rosamond.me&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Ellsworth Summit&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 729&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Aliyaview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;45169&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-14.3990&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-120.7677&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;586.493.6943 x140&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;jacynthe.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Abernathy Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Implemented secondary concept&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable extensible e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 9,\n    &amp;quot;name&amp;quot;: &amp;quot;Glenna Reichert&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Delphine&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Chaim_McDermott@dana.io&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Dayna Park&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 449&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Bartholomebury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;76495-3109&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.6463&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-168.8889&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(775)976-6794 x41206&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;conrad.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Yost and Sons&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Switchable contextually-based project&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;aggregate real-time technologies&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 10,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementina DuBuque&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Moriah.Stanton&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Rey.Padberg@karina.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kattie Turnpike&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 198&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Lebsackbury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;31428-2261&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-38.2386&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;57.2232&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;024-648-3804&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ambrose.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Hoeger LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Centralized empowering task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;target end-to-end models&amp;quot;\n    }\n  }\n]\n2026-03-12 22:58:10,609 - tests.test_api_performance - INFO - API Response Time: 0.8038251399993896 seconds\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:92 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:93 Request Method : GET\nINFO     utils.logger:api_client.py:94 Request URL : https://jsonplaceholder.typicode.com/users\nINFO     utils.logger:api_client.py:95 Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;}\nINFO     utils.logger:api_client.py:96 Query Params : None\nINFO     utils.logger:api_client.py:107 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:108 Status Code : 200\nINFO     utils.logger:api_client.py:109 Response Body : [\n  {\n    &amp;quot;id&amp;quot;: 1,\n    &amp;quot;name&amp;quot;: &amp;quot;Leanne Graham&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 2,\n    &amp;quot;name&amp;quot;: &amp;quot;Ervin Howell&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Antonette&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Shanna@melissa.tv&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Victor Plains&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 879&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Wisokyburgh&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;90566-7771&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-43.9509&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-34.4618&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;010-692-6593 x09125&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;anastasia.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Deckow-Crist&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Proactive didactic contingency&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;synergize scalable supply-chains&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 3,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementine Bauch&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Samantha&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Nathan@yesenia.net&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Douglas Extension&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 847&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;McKenziehaven&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;59590-4157&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-68.6102&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-47.0653&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-463-123-4447&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ramiro.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Jacobson&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Face to face bifurcated interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable strategic applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 4,\n    &amp;quot;name&amp;quot;: &amp;quot;Patricia Lebsack&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Karianne&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Julianne.OConner@kory.org&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Hoeger Mall&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 692&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Elvis&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;53919-4257&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;29.4572&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-164.2990&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;493-170-9623 x156&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;kale.biz&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Robel-Corkery&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-tiered zero tolerance productivity&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;transition cutting-edge web services&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 5,\n    &amp;quot;name&amp;quot;: &amp;quot;Chelsey Dietrich&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Kamren&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Lucio_Hettinger@annie.ca&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Skiles Walks&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 351&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Roscoeview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;33263&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-31.8129&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;62.5342&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(254)954-1289&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;demarco.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Keebler LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;User-centric fault-tolerant solution&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;revolutionize end-to-end systems&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 6,\n    &amp;quot;name&amp;quot;: &amp;quot;Mrs. Dennis Schulist&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Leopoldo_Corkery&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Karley_Dach@jasper.info&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Norberto Crossing&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 950&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Christy&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;23505-1337&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-71.4197&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;71.7478&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-477-935-8478 x6430&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ola.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Considine-Lockman&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Synchronised bottom-line interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable innovative applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 7,\n    &amp;quot;name&amp;quot;: &amp;quot;Kurtis Weissnat&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Elwyn.Skiles&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Telly.Hoeger@billy.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Rex Trail&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 280&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Howemouth&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;58804-1099&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.8918&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;21.8984&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;210.067.6132&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;elvis.io&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Johns Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Configurable multimedia task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;generate enterprise e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 8,\n    &amp;quot;name&amp;quot;: &amp;quot;Nicholas Runolfsdottir V&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Maxime_Nienow&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sherwood@rosamond.me&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Ellsworth Summit&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 729&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Aliyaview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;45169&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-14.3990&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-120.7677&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;586.493.6943 x140&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;jacynthe.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Abernathy Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Implemented secondary concept&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable extensible e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 9,\n    &amp;quot;name&amp;quot;: &amp;quot;Glenna Reichert&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Delphine&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Chaim_McDermott@dana.io&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Dayna Park&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 449&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Bartholomebury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;76495-3109&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.6463&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-168.8889&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(775)976-6794 x41206&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;conrad.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Yost and Sons&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Switchable contextually-based project&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;aggregate real-time technologies&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 10,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementina DuBuque&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Moriah.Stanton&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Rey.Padberg@karina.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kattie Turnpike&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 198&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Lebsackbury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;31428-2261&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-38.2386&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;57.2232&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;024-648-3804&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ambrose.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Hoeger LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Centralized empowering task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;target end-to-end models&amp;quot;\n    }\n  }\n]\nINFO     tests.test_api_performance:test_api_performance.py:23 API Response Time: 0.8038251399993896 seconds\n\n&#34;}], &#34;tests/test_create_user.py::test_create_user&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_create_user.py::test_create_user&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_create_user.py::test_create_user&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:58:11,645 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:58:11,645 - utils.logger - INFO - Request Method : POST\n2026-03-12 22:58:11,645 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users\n2026-03-12 22:58:11,646 - utils.logger - INFO - Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\n2026-03-12 22:58:11,646 - utils.logger - INFO - Request Payload : {&amp;#x27;name&amp;#x27;: &amp;#x27;Lavanya&amp;#x27;, &amp;#x27;username&amp;#x27;: &amp;#x27;lavanya123&amp;#x27;, &amp;#x27;email&amp;#x27;: &amp;#x27;lavanya@test.com&amp;#x27;}\n2026-03-12 22:58:12,984 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:58:12,985 - utils.logger - INFO - Status Code : 201\n2026-03-12 22:58:12,985 - utils.logger - INFO - Response Body : {\n  &amp;quot;name&amp;quot;: &amp;quot;Lavanya&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;lavanya123&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;lavanya@test.com&amp;quot;,\n  &amp;quot;id&amp;quot;: 11\n}\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:121 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:122 Request Method : POST\nINFO     utils.logger:api_client.py:123 Request URL : https://jsonplaceholder.typicode.com/users\nINFO     utils.logger:api_client.py:124 Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\nINFO     utils.logger:api_client.py:125 Request Payload : {&amp;#x27;name&amp;#x27;: &amp;#x27;Lavanya&amp;#x27;, &amp;#x27;username&amp;#x27;: &amp;#x27;lavanya123&amp;#x27;, &amp;#x27;email&amp;#x27;: &amp;#x27;lavanya@test.com&amp;#x27;}\nINFO     utils.logger:api_client.py:135 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:136 Status Code : 201\nINFO     utils.logger:api_client.py:137 Response Body : {\n  &amp;quot;name&amp;quot;: &amp;quot;Lavanya&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;lavanya123&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;lavanya@test.com&amp;quot;,\n  &amp;quot;id&amp;quot;: 11\n}\n\n&#34;}], &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Lavanya]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Lavanya]&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_create_user_ddt.py::test_create_user_data_driven[Lavanya]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Ravi]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Ravi]&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_create_user_ddt.py::test_create_user_data_driven[Ravi]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Anu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_create_user_ddt.py::test_create_user_data_driven[Anu]&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_create_user_ddt.py::test_create_user_data_driven[Anu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_delete_user.py::test_delete_user&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_delete_user.py::test_delete_user&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_delete_user.py::test_delete_user&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:58:16,600 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:58:16,600 - utils.logger - INFO - Request Method : DELETE\n2026-03-12 22:58:16,600 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users/1\n2026-03-12 22:58:17,673 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:58:17,674 - utils.logger - INFO - Status Code : 200\n2026-03-12 22:58:17,674 - utils.logger - INFO - Response Body : {}\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:214 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:215 Request Method : DELETE\nINFO     utils.logger:api_client.py:216 Request URL : https://jsonplaceholder.typicode.com/users/1\nINFO     utils.logger:api_client.py:224 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:225 Status Code : 200\nINFO     utils.logger:api_client.py:226 Response Body : {}\n\n&#34;}], &#34;tests/test_get_users.py::test_get_users&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_get_users.py::test_get_users&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_get_users.py::test_get_users&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:58:17,775 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:58:17,775 - utils.logger - INFO - Request Method : GET\n2026-03-12 22:58:17,775 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users\n2026-03-12 22:58:17,776 - utils.logger - INFO - Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\n2026-03-12 22:58:17,776 - utils.logger - INFO - Query Params : None\n2026-03-12 22:58:19,175 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:58:19,175 - utils.logger - INFO - Status Code : 200\n2026-03-12 22:58:19,175 - utils.logger - INFO - Response Body : [\n  {\n    &amp;quot;id&amp;quot;: 1,\n    &amp;quot;name&amp;quot;: &amp;quot;Leanne Graham&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 2,\n    &amp;quot;name&amp;quot;: &amp;quot;Ervin Howell&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Antonette&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Shanna@melissa.tv&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Victor Plains&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 879&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Wisokyburgh&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;90566-7771&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-43.9509&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-34.4618&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;010-692-6593 x09125&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;anastasia.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Deckow-Crist&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Proactive didactic contingency&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;synergize scalable supply-chains&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 3,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementine Bauch&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Samantha&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Nathan@yesenia.net&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Douglas Extension&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 847&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;McKenziehaven&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;59590-4157&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-68.6102&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-47.0653&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-463-123-4447&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ramiro.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Jacobson&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Face to face bifurcated interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable strategic applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 4,\n    &amp;quot;name&amp;quot;: &amp;quot;Patricia Lebsack&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Karianne&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Julianne.OConner@kory.org&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Hoeger Mall&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 692&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Elvis&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;53919-4257&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;29.4572&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-164.2990&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;493-170-9623 x156&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;kale.biz&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Robel-Corkery&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-tiered zero tolerance productivity&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;transition cutting-edge web services&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 5,\n    &amp;quot;name&amp;quot;: &amp;quot;Chelsey Dietrich&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Kamren&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Lucio_Hettinger@annie.ca&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Skiles Walks&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 351&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Roscoeview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;33263&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-31.8129&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;62.5342&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(254)954-1289&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;demarco.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Keebler LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;User-centric fault-tolerant solution&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;revolutionize end-to-end systems&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 6,\n    &amp;quot;name&amp;quot;: &amp;quot;Mrs. Dennis Schulist&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Leopoldo_Corkery&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Karley_Dach@jasper.info&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Norberto Crossing&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 950&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Christy&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;23505-1337&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-71.4197&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;71.7478&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-477-935-8478 x6430&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ola.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Considine-Lockman&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Synchronised bottom-line interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable innovative applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 7,\n    &amp;quot;name&amp;quot;: &amp;quot;Kurtis Weissnat&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Elwyn.Skiles&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Telly.Hoeger@billy.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Rex Trail&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 280&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Howemouth&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;58804-1099&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.8918&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;21.8984&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;210.067.6132&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;elvis.io&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Johns Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Configurable multimedia task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;generate enterprise e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 8,\n    &amp;quot;name&amp;quot;: &amp;quot;Nicholas Runolfsdottir V&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Maxime_Nienow&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sherwood@rosamond.me&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Ellsworth Summit&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 729&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Aliyaview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;45169&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-14.3990&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-120.7677&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;586.493.6943 x140&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;jacynthe.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Abernathy Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Implemented secondary concept&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable extensible e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 9,\n    &amp;quot;name&amp;quot;: &amp;quot;Glenna Reichert&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Delphine&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Chaim_McDermott@dana.io&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Dayna Park&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 449&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Bartholomebury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;76495-3109&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.6463&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-168.8889&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(775)976-6794 x41206&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;conrad.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Yost and Sons&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Switchable contextually-based project&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;aggregate real-time technologies&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 10,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementina DuBuque&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Moriah.Stanton&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Rey.Padberg@karina.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kattie Turnpike&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 198&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Lebsackbury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;31428-2261&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-38.2386&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;57.2232&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;024-648-3804&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ambrose.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Hoeger LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Centralized empowering task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;target end-to-end models&amp;quot;\n    }\n  }\n]\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:92 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:93 Request Method : GET\nINFO     utils.logger:api_client.py:94 Request URL : https://jsonplaceholder.typicode.com/users\nINFO     utils.logger:api_client.py:95 Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\nINFO     utils.logger:api_client.py:96 Query Params : None\nINFO     utils.logger:api_client.py:107 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:108 Status Code : 200\nINFO     utils.logger:api_client.py:109 Response Body : [\n  {\n    &amp;quot;id&amp;quot;: 1,\n    &amp;quot;name&amp;quot;: &amp;quot;Leanne Graham&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 2,\n    &amp;quot;name&amp;quot;: &amp;quot;Ervin Howell&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Antonette&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Shanna@melissa.tv&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Victor Plains&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 879&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Wisokyburgh&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;90566-7771&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-43.9509&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-34.4618&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;010-692-6593 x09125&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;anastasia.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Deckow-Crist&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Proactive didactic contingency&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;synergize scalable supply-chains&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 3,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementine Bauch&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Samantha&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Nathan@yesenia.net&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Douglas Extension&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 847&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;McKenziehaven&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;59590-4157&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-68.6102&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-47.0653&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-463-123-4447&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ramiro.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Jacobson&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Face to face bifurcated interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable strategic applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 4,\n    &amp;quot;name&amp;quot;: &amp;quot;Patricia Lebsack&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Karianne&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Julianne.OConner@kory.org&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Hoeger Mall&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 692&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Elvis&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;53919-4257&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;29.4572&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-164.2990&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;493-170-9623 x156&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;kale.biz&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Robel-Corkery&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-tiered zero tolerance productivity&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;transition cutting-edge web services&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 5,\n    &amp;quot;name&amp;quot;: &amp;quot;Chelsey Dietrich&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Kamren&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Lucio_Hettinger@annie.ca&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Skiles Walks&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 351&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Roscoeview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;33263&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-31.8129&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;62.5342&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(254)954-1289&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;demarco.info&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Keebler LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;User-centric fault-tolerant solution&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;revolutionize end-to-end systems&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 6,\n    &amp;quot;name&amp;quot;: &amp;quot;Mrs. Dennis Schulist&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Leopoldo_Corkery&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Karley_Dach@jasper.info&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Norberto Crossing&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Apt. 950&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;South Christy&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;23505-1337&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-71.4197&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;71.7478&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;1-477-935-8478 x6430&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ola.org&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Considine-Lockman&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Synchronised bottom-line interface&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable innovative applications&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 7,\n    &amp;quot;name&amp;quot;: &amp;quot;Kurtis Weissnat&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Elwyn.Skiles&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Telly.Hoeger@billy.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Rex Trail&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 280&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Howemouth&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;58804-1099&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.8918&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;21.8984&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;210.067.6132&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;elvis.io&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Johns Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Configurable multimedia task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;generate enterprise e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 8,\n    &amp;quot;name&amp;quot;: &amp;quot;Nicholas Runolfsdottir V&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Maxime_Nienow&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Sherwood@rosamond.me&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Ellsworth Summit&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 729&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Aliyaview&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;45169&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-14.3990&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-120.7677&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;586.493.6943 x140&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;jacynthe.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Abernathy Group&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Implemented secondary concept&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;e-enable extensible e-tailers&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 9,\n    &amp;quot;name&amp;quot;: &amp;quot;Glenna Reichert&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Delphine&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Chaim_McDermott@dana.io&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Dayna Park&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 449&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Bartholomebury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;76495-3109&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;24.6463&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;-168.8889&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;(775)976-6794 x41206&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;conrad.com&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Yost and Sons&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Switchable contextually-based project&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;aggregate real-time technologies&amp;quot;\n    }\n  },\n  {\n    &amp;quot;id&amp;quot;: 10,\n    &amp;quot;name&amp;quot;: &amp;quot;Clementina DuBuque&amp;quot;,\n    &amp;quot;username&amp;quot;: &amp;quot;Moriah.Stanton&amp;quot;,\n    &amp;quot;email&amp;quot;: &amp;quot;Rey.Padberg@karina.biz&amp;quot;,\n    &amp;quot;address&amp;quot;: {\n      &amp;quot;street&amp;quot;: &amp;quot;Kattie Turnpike&amp;quot;,\n      &amp;quot;suite&amp;quot;: &amp;quot;Suite 198&amp;quot;,\n      &amp;quot;city&amp;quot;: &amp;quot;Lebsackbury&amp;quot;,\n      &amp;quot;zipcode&amp;quot;: &amp;quot;31428-2261&amp;quot;,\n      &amp;quot;geo&amp;quot;: {\n        &amp;quot;lat&amp;quot;: &amp;quot;-38.2386&amp;quot;,\n        &amp;quot;lng&amp;quot;: &amp;quot;57.2232&amp;quot;\n      }\n    },\n    &amp;quot;phone&amp;quot;: &amp;quot;024-648-3804&amp;quot;,\n    &amp;quot;website&amp;quot;: &amp;quot;ambrose.net&amp;quot;,\n    &amp;quot;company&amp;quot;: {\n      &amp;quot;name&amp;quot;: &amp;quot;Hoeger LLC&amp;quot;,\n      &amp;quot;catchPhrase&amp;quot;: &amp;quot;Centralized empowering task-force&amp;quot;,\n      &amp;quot;bs&amp;quot;: &amp;quot;target end-to-end models&amp;quot;\n    }\n  }\n]\n\n&#34;}], &#34;tests/test_rate_limit.py::test_rate_limiting&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Skipped&#34;, &#34;testId&#34;: &#34;tests/test_rate_limit.py::test_rate_limiting&#34;, &#34;duration&#34;: &#34;00:01:25&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Skipped&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_rate_limit.py::test_rate_limiting&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:01:25&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;(&amp;#x27;C:\\\\Users\\\\lenovo\\\\Desktop\\\\FirstApiAutomation\\\\tests\\\\test_rate_limit.py&amp;#x27;, 38, &amp;#x27;Skipped: Rate limiting not implemented in API&amp;#x27;)\n\n----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:58:19,202 - tests.test_rate_limit - INFO - Sending request number: 1\n2026-03-12 22:58:20,297 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:20,297 - tests.test_rate_limit - INFO - Sending request number: 2\n2026-03-12 22:58:21,167 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:21,168 - tests.test_rate_limit - INFO - Sending request number: 3\n2026-03-12 22:58:22,466 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:22,466 - tests.test_rate_limit - INFO - Sending request number: 4\n2026-03-12 22:58:23,425 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:23,425 - tests.test_rate_limit - INFO - Sending request number: 5\n2026-03-12 22:58:24,222 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:24,222 - tests.test_rate_limit - INFO - Sending request number: 6\n2026-03-12 22:58:25,653 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:25,654 - tests.test_rate_limit - INFO - Sending request number: 7\n2026-03-12 22:58:26,444 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:26,444 - tests.test_rate_limit - INFO - Sending request number: 8\n2026-03-12 22:58:27,242 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:27,243 - tests.test_rate_limit - INFO - Sending request number: 9\n2026-03-12 22:58:28,267 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:28,268 - tests.test_rate_limit - INFO - Sending request number: 10\n2026-03-12 22:58:29,021 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:29,022 - tests.test_rate_limit - INFO - Sending request number: 11\n2026-03-12 22:58:29,933 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:29,934 - tests.test_rate_limit - INFO - Sending request number: 12\n2026-03-12 22:58:30,765 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:30,766 - tests.test_rate_limit - INFO - Sending request number: 13\n2026-03-12 22:58:31,608 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:31,608 - tests.test_rate_limit - INFO - Sending request number: 14\n2026-03-12 22:58:32,346 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:32,346 - tests.test_rate_limit - INFO - Sending request number: 15\n2026-03-12 22:58:33,465 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:33,465 - tests.test_rate_limit - INFO - Sending request number: 16\n2026-03-12 22:58:34,275 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:34,275 - tests.test_rate_limit - INFO - Sending request number: 17\n2026-03-12 22:58:35,748 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:35,748 - tests.test_rate_limit - INFO - Sending request number: 18\n2026-03-12 22:58:36,702 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:36,703 - tests.test_rate_limit - INFO - Sending request number: 19\n2026-03-12 22:58:37,538 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:37,539 - tests.test_rate_limit - INFO - Sending request number: 20\n2026-03-12 22:58:38,370 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:38,370 - tests.test_rate_limit - INFO - Sending request number: 21\n2026-03-12 22:58:39,190 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:39,190 - tests.test_rate_limit - INFO - Sending request number: 22\n2026-03-12 22:58:40,005 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:40,005 - tests.test_rate_limit - INFO - Sending request number: 23\n2026-03-12 22:58:40,762 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:40,763 - tests.test_rate_limit - INFO - Sending request number: 24\n2026-03-12 22:58:41,607 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:41,607 - tests.test_rate_limit - INFO - Sending request number: 25\n2026-03-12 22:58:42,491 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:42,491 - tests.test_rate_limit - INFO - Sending request number: 26\n2026-03-12 22:58:43,246 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:43,246 - tests.test_rate_limit - INFO - Sending request number: 27\n2026-03-12 22:58:44,039 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:44,040 - tests.test_rate_limit - INFO - Sending request number: 28\n2026-03-12 22:58:44,870 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:44,870 - tests.test_rate_limit - INFO - Sending request number: 29\n2026-03-12 22:58:45,706 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:45,707 - tests.test_rate_limit - INFO - Sending request number: 30\n2026-03-12 22:58:46,569 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:46,570 - tests.test_rate_limit - INFO - Sending request number: 31\n2026-03-12 22:58:47,317 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:47,317 - tests.test_rate_limit - INFO - Sending request number: 32\n2026-03-12 22:58:48,229 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:48,229 - tests.test_rate_limit - INFO - Sending request number: 33\n2026-03-12 22:58:49,043 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:49,043 - tests.test_rate_limit - INFO - Sending request number: 34\n2026-03-12 22:58:49,827 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:49,827 - tests.test_rate_limit - INFO - Sending request number: 35\n2026-03-12 22:58:50,641 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:50,641 - tests.test_rate_limit - INFO - Sending request number: 36\n2026-03-12 22:58:51,395 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:51,395 - tests.test_rate_limit - INFO - Sending request number: 37\n2026-03-12 22:58:52,214 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:52,215 - tests.test_rate_limit - INFO - Sending request number: 38\n2026-03-12 22:58:53,033 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:53,033 - tests.test_rate_limit - INFO - Sending request number: 39\n2026-03-12 22:58:54,045 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:54,045 - tests.test_rate_limit - INFO - Sending request number: 40\n2026-03-12 22:58:55,238 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:55,239 - tests.test_rate_limit - INFO - Sending request number: 41\n2026-03-12 22:58:56,053 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:56,054 - tests.test_rate_limit - INFO - Sending request number: 42\n2026-03-12 22:58:56,840 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:56,841 - tests.test_rate_limit - INFO - Sending request number: 43\n2026-03-12 22:58:57,667 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:57,667 - tests.test_rate_limit - INFO - Sending request number: 44\n2026-03-12 22:58:58,516 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:58,517 - tests.test_rate_limit - INFO - Sending request number: 45\n2026-03-12 22:58:59,350 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:58:59,350 - tests.test_rate_limit - INFO - Sending request number: 46\n2026-03-12 22:59:00,089 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:00,090 - tests.test_rate_limit - INFO - Sending request number: 47\n2026-03-12 22:59:00,844 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:00,844 - tests.test_rate_limit - INFO - Sending request number: 48\n2026-03-12 22:59:01,735 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:01,735 - tests.test_rate_limit - INFO - Sending request number: 49\n2026-03-12 22:59:02,533 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:02,533 - tests.test_rate_limit - INFO - Sending request number: 50\n2026-03-12 22:59:03,356 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:03,356 - tests.test_rate_limit - INFO - Sending request number: 51\n2026-03-12 22:59:05,686 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:05,686 - tests.test_rate_limit - INFO - Sending request number: 52\n2026-03-12 22:59:06,488 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:06,489 - tests.test_rate_limit - INFO - Sending request number: 53\n2026-03-12 22:59:07,305 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:07,306 - tests.test_rate_limit - INFO - Sending request number: 54\n2026-03-12 22:59:08,019 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:08,020 - tests.test_rate_limit - INFO - Sending request number: 55\n2026-03-12 22:59:08,734 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:08,734 - tests.test_rate_limit - INFO - Sending request number: 56\n2026-03-12 22:59:09,443 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:09,444 - tests.test_rate_limit - INFO - Sending request number: 57\n2026-03-12 22:59:10,218 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:10,218 - tests.test_rate_limit - INFO - Sending request number: 58\n2026-03-12 22:59:10,991 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:10,992 - tests.test_rate_limit - INFO - Sending request number: 59\n2026-03-12 22:59:11,726 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:11,726 - tests.test_rate_limit - INFO - Sending request number: 60\n2026-03-12 22:59:12,460 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:12,461 - tests.test_rate_limit - INFO - Sending request number: 61\n2026-03-12 22:59:13,235 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:13,236 - tests.test_rate_limit - INFO - Sending request number: 62\n2026-03-12 22:59:14,330 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:14,331 - tests.test_rate_limit - INFO - Sending request number: 63\n2026-03-12 22:59:15,075 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:15,076 - tests.test_rate_limit - INFO - Sending request number: 64\n2026-03-12 22:59:15,788 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:15,788 - tests.test_rate_limit - INFO - Sending request number: 65\n2026-03-12 22:59:16,511 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:16,511 - tests.test_rate_limit - INFO - Sending request number: 66\n2026-03-12 22:59:17,306 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:17,306 - tests.test_rate_limit - INFO - Sending request number: 67\n2026-03-12 22:59:17,989 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:17,990 - tests.test_rate_limit - INFO - Sending request number: 68\n2026-03-12 22:59:19,182 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:19,183 - tests.test_rate_limit - INFO - Sending request number: 69\n2026-03-12 22:59:19,996 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:19,997 - tests.test_rate_limit - INFO - Sending request number: 70\n2026-03-12 22:59:20,749 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:20,749 - tests.test_rate_limit - INFO - Sending request number: 71\n2026-03-12 22:59:21,523 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:21,523 - tests.test_rate_limit - INFO - Sending request number: 72\n2026-03-12 22:59:22,266 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:22,267 - tests.test_rate_limit - INFO - Sending request number: 73\n2026-03-12 22:59:23,251 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:23,251 - tests.test_rate_limit - INFO - Sending request number: 74\n2026-03-12 22:59:23,986 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:23,986 - tests.test_rate_limit - INFO - Sending request number: 75\n2026-03-12 22:59:24,898 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:24,898 - tests.test_rate_limit - INFO - Sending request number: 76\n2026-03-12 22:59:25,607 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:25,607 - tests.test_rate_limit - INFO - Sending request number: 77\n2026-03-12 22:59:26,369 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:26,370 - tests.test_rate_limit - INFO - Sending request number: 78\n2026-03-12 22:59:27,121 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:27,121 - tests.test_rate_limit - INFO - Sending request number: 79\n2026-03-12 22:59:28,332 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:28,333 - tests.test_rate_limit - INFO - Sending request number: 80\n2026-03-12 22:59:29,133 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:29,133 - tests.test_rate_limit - INFO - Sending request number: 81\n2026-03-12 22:59:29,864 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:29,865 - tests.test_rate_limit - INFO - Sending request number: 82\n2026-03-12 22:59:30,628 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:30,628 - tests.test_rate_limit - INFO - Sending request number: 83\n2026-03-12 22:59:31,331 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:31,331 - tests.test_rate_limit - INFO - Sending request number: 84\n2026-03-12 22:59:32,112 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:32,113 - tests.test_rate_limit - INFO - Sending request number: 85\n2026-03-12 22:59:32,807 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:32,808 - tests.test_rate_limit - INFO - Sending request number: 86\n2026-03-12 22:59:33,520 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:33,520 - tests.test_rate_limit - INFO - Sending request number: 87\n2026-03-12 22:59:34,282 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:34,282 - tests.test_rate_limit - INFO - Sending request number: 88\n2026-03-12 22:59:35,088 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:35,088 - tests.test_rate_limit - INFO - Sending request number: 89\n2026-03-12 22:59:35,819 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:35,820 - tests.test_rate_limit - INFO - Sending request number: 90\n2026-03-12 22:59:36,534 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:36,535 - tests.test_rate_limit - INFO - Sending request number: 91\n2026-03-12 22:59:37,264 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:37,264 - tests.test_rate_limit - INFO - Sending request number: 92\n2026-03-12 22:59:38,029 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:38,030 - tests.test_rate_limit - INFO - Sending request number: 93\n2026-03-12 22:59:38,757 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:38,758 - tests.test_rate_limit - INFO - Sending request number: 94\n2026-03-12 22:59:39,496 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:39,497 - tests.test_rate_limit - INFO - Sending request number: 95\n2026-03-12 22:59:40,255 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:40,255 - tests.test_rate_limit - INFO - Sending request number: 96\n2026-03-12 22:59:40,976 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:40,977 - tests.test_rate_limit - INFO - Sending request number: 97\n2026-03-12 22:59:41,800 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:41,801 - tests.test_rate_limit - INFO - Sending request number: 98\n2026-03-12 22:59:42,573 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:42,574 - tests.test_rate_limit - INFO - Sending request number: 99\n2026-03-12 22:59:43,303 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:43,304 - tests.test_rate_limit - INFO - Sending request number: 100\n2026-03-12 22:59:44,048 - tests.test_rate_limit - INFO - Response status code: 200\n2026-03-12 22:59:44,048 - tests.test_rate_limit - INFO - All response codes: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]\n2026-03-12 22:59:44,049 - tests.test_rate_limit - WARNING - API does not enforce rate limiting\n\n------------------------------ Captured log call -------------------------------\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 1\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 2\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 3\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 4\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 5\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 6\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 7\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 8\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 9\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 10\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 11\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 12\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 13\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 14\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 15\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 16\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 17\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 18\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 19\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 20\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 21\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 22\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 23\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 24\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 25\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 26\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 27\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 28\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 29\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 30\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 31\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 32\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 33\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 34\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 35\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 36\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 37\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 38\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 39\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 40\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 41\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 42\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 43\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 44\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 45\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 46\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 47\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 48\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 49\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 50\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 51\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 52\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 53\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 54\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 55\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 56\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 57\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 58\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 59\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 60\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 61\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 62\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 63\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 64\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 65\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 66\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 67\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 68\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 69\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 70\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 71\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 72\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 73\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 74\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 75\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 76\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 77\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 78\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 79\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 80\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 81\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 82\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 83\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 84\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 85\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 86\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 87\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 88\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 89\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 90\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 91\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 92\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 93\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 94\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 95\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 96\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 97\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 98\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 99\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:23 Sending request number: 100\nINFO     tests.test_rate_limit:test_rate_limit.py:27 Response status code: 200\nINFO     tests.test_rate_limit:test_rate_limit.py:31 All response codes: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]\nWARNING  tests.test_rate_limit:test_rate_limit.py:37 API does not enforce rate limiting\n\n&#34;}], &#34;tests/test_rate_limit_performance.py::test_api_throttling_performance&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Skipped&#34;, &#34;testId&#34;: &#34;tests/test_rate_limit_performance.py::test_api_throttling_performance::setup&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Skipped&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_rate_limit_performance.py::test_api_throttling_performance::setup&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;(&amp;#x27;C:\\\\Users\\\\lenovo\\\\Desktop\\\\FirstApiAutomation\\\\tests\\\\test_rate_limit_performance.py&amp;#x27;, 7, &amp;#x27;Skipped: API has no rate limit&amp;#x27;)\n&#34;}], &#34;tests/test_update_user_patch.py::test_update_user_patch&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_update_user_patch.py::test_update_user_patch&#34;, &#34;duration&#34;: &#34;990 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_update_user_patch.py::test_update_user_patch&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;990 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:59:44,074 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:59:44,075 - utils.logger - INFO - Request Method : PATCH\n2026-03-12 22:59:44,075 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users/1\n2026-03-12 22:59:44,075 - utils.logger - INFO - Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\n2026-03-12 22:59:44,075 - utils.logger - INFO - Request Payload : {&amp;#x27;name&amp;#x27;: &amp;#x27;Patched Name&amp;#x27;}\n2026-03-12 22:59:45,057 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:59:45,058 - utils.logger - INFO - Status Code : 200\n2026-03-12 22:59:45,058 - utils.logger - INFO - Response Body : {\n  &amp;quot;id&amp;quot;: 1,\n  &amp;quot;name&amp;quot;: &amp;quot;Patched Name&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n  &amp;quot;address&amp;quot;: {\n    &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n    &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n    &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n    &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n    &amp;quot;geo&amp;quot;: {\n      &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n      &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n    }\n  },\n  &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n  &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n  &amp;quot;company&amp;quot;: {\n    &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n    &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n    &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n  }\n}\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:185 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:186 Request Method : PATCH\nINFO     utils.logger:api_client.py:187 Request URL : https://jsonplaceholder.typicode.com/users/1\nINFO     utils.logger:api_client.py:188 Request Headers : {&amp;#x27;Content-Type&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Accept&amp;#x27;: &amp;#x27;application/json&amp;#x27;, &amp;#x27;Authorization&amp;#x27;: &amp;#x27;Bearer None&amp;#x27;}\nINFO     utils.logger:api_client.py:189 Request Payload : {&amp;#x27;name&amp;#x27;: &amp;#x27;Patched Name&amp;#x27;}\nINFO     utils.logger:api_client.py:200 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:201 Status Code : 200\nINFO     utils.logger:api_client.py:202 Response Body : {\n  &amp;quot;id&amp;quot;: 1,\n  &amp;quot;name&amp;quot;: &amp;quot;Patched Name&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;Bret&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;Sincere@april.biz&amp;quot;,\n  &amp;quot;address&amp;quot;: {\n    &amp;quot;street&amp;quot;: &amp;quot;Kulas Light&amp;quot;,\n    &amp;quot;suite&amp;quot;: &amp;quot;Apt. 556&amp;quot;,\n    &amp;quot;city&amp;quot;: &amp;quot;Gwenborough&amp;quot;,\n    &amp;quot;zipcode&amp;quot;: &amp;quot;92998-3874&amp;quot;,\n    &amp;quot;geo&amp;quot;: {\n      &amp;quot;lat&amp;quot;: &amp;quot;-37.3159&amp;quot;,\n      &amp;quot;lng&amp;quot;: &amp;quot;81.1496&amp;quot;\n    }\n  },\n  &amp;quot;phone&amp;quot;: &amp;quot;1-770-736-8031 x56442&amp;quot;,\n  &amp;quot;website&amp;quot;: &amp;quot;hildegard.org&amp;quot;,\n  &amp;quot;company&amp;quot;: {\n    &amp;quot;name&amp;quot;: &amp;quot;Romaguera-Crona&amp;quot;,\n    &amp;quot;catchPhrase&amp;quot;: &amp;quot;Multi-layered client-server neural-net&amp;quot;,\n    &amp;quot;bs&amp;quot;: &amp;quot;harness real-time e-markets&amp;quot;\n  }\n}\n\n&#34;}], &#34;tests/test_update_user_put.py::test_update_user_put&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_update_user_put.py::test_update_user_put&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_update_user_put.py::test_update_user_put&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-03-12 22:59:45,078 - utils.logger - INFO - ========== API REQUEST ==========\n2026-03-12 22:59:45,079 - utils.logger - INFO - Request Method : PUT\n2026-03-12 22:59:45,079 - utils.logger - INFO - Request URL : https://jsonplaceholder.typicode.com/users/1\n2026-03-12 22:59:45,079 - utils.logger - INFO - Request Payload : {&amp;#x27;id&amp;#x27;: 1, &amp;#x27;name&amp;#x27;: &amp;#x27;Updated Lavanya&amp;#x27;, &amp;#x27;username&amp;#x27;: &amp;#x27;updateduser&amp;#x27;, &amp;#x27;email&amp;#x27;: &amp;#x27;updated@test.com&amp;#x27;}\n2026-03-12 22:59:46,134 - utils.logger - INFO - ========== API RESPONSE ==========\n2026-03-12 22:59:46,134 - utils.logger - INFO - Status Code : 200\n2026-03-12 22:59:46,134 - utils.logger - INFO - Response Body : {\n  &amp;quot;id&amp;quot;: 1,\n  &amp;quot;name&amp;quot;: &amp;quot;Updated Lavanya&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;updateduser&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;updated@test.com&amp;quot;\n}\n\n------------------------------ Captured log call -------------------------------\nINFO     utils.logger:api_client.py:148 ========== API REQUEST ==========\nINFO     utils.logger:api_client.py:149 Request Method : PUT\nINFO     utils.logger:api_client.py:150 Request URL : https://jsonplaceholder.typicode.com/users/1\nINFO     utils.logger:api_client.py:151 Request Payload : {&amp;#x27;id&amp;#x27;: 1, &amp;#x27;name&amp;#x27;: &amp;#x27;Updated Lavanya&amp;#x27;, &amp;#x27;username&amp;#x27;: &amp;#x27;updateduser&amp;#x27;, &amp;#x27;email&amp;#x27;: &amp;#x27;updated@test.com&amp;#x27;}\nINFO     utils.logger:api_client.py:160 ========== API RESPONSE ==========\nINFO     utils.logger:api_client.py:161 Status Code : 200\nINFO     utils.logger:api_client.py:162 Response Body : {\n  &amp;quot;id&amp;quot;: 1,\n  &amp;quot;name&amp;quot;: &amp;quot;Updated Lavanya&amp;quot;,\n  &amp;quot;username&amp;quot;: &amp;quot;updateduser&amp;quot;,\n  &amp;quot;email&amp;quot;: &amp;quot;updated@test.com&amp;quot;\n}\n\n&#34;}], &#34;tests/test_user_workflow.py::test_get_post&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_user_workflow.py::test_get_post&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_user_workflow.py::test_get_post&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_user_workflow.py::test_update_post&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Failed&#34;, &#34;testId&#34;: &#34;tests/test_user_workflow.py::test_update_post&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Failed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_user_workflow.py::test_update_post&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;create_post = 101\n\n    def test_update_post(create_post):\n        &amp;quot;&amp;quot;&amp;quot;\n        Validate PUT update API\n        &amp;quot;&amp;quot;&amp;quot;\n    \n        post_id = create_post\n    \n        payload = {\n            &amp;quot;id&amp;quot;: post_id,\n            &amp;quot;title&amp;quot;: &amp;quot;Updated Title&amp;quot;,\n            &amp;quot;body&amp;quot;: &amp;quot;Updated body&amp;quot;,\n            &amp;quot;userId&amp;quot;: 1\n        }\n    \n        response = APIClient.send_request(\n            &amp;quot;PUT&amp;quot;,\n            f&amp;quot;{BASE_URL}/posts/{post_id}&amp;quot;,\n            payload\n        )\n    \n&amp;gt;       assert response.status_code in [200, 201]\nE       assert 500 in [200, 201]\nE        +  where 500 = &amp;lt;Response [500]&amp;gt;.status_code\n\ntests\\test_user_workflow.py:72: AssertionError\n&#34;}], &#34;tests/test_user_workflow.py::test_patch_post&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_user_workflow.py::test_patch_post&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_user_workflow.py::test_patch_post&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_user_workflow.py::test_delete_post&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_user_workflow.py::test_delete_post&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_user_workflow.py::test_delete_post&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>
